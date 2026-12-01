@@ -103,6 +103,29 @@ function ThumbIcon({ down = false }: { down?: boolean }) {
   );
 }
 
+/**
+ * Shown while a model call is in flight (about 2 to 3 seconds). An empty chat that
+ * long reads as broken, so this previews the shape of an answer: a few lines of text
+ * and product cards, shimmering. Screen readers hear only the status line; the
+ * shapes are decorative. The global reduced-motion rule in styles.css stops the shimmer.
+ */
+function ThinkingSkeleton() {
+  return (
+    <div className="bubble bubble--guide bubble--thinking" role="status">
+      <span className="thinking__label">Checking the gear room...</span>
+      <div className="thinking__lines" aria-hidden="true">
+        <span className="skeleton skeleton--line" />
+        <span className="skeleton skeleton--line" />
+        <span className="skeleton skeleton--line skeleton--short" />
+      </div>
+      <div className="thinking__cards" aria-hidden="true">
+        <span className="skeleton skeleton--card" />
+        <span className="skeleton skeleton--card" />
+      </div>
+    </div>
+  );
+}
+
 export default function ShoppingAssistant({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { attributes } = useShopper();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -250,7 +273,7 @@ export default function ShoppingAssistant({ open, onClose }: { open: boolean; on
             ),
           )}
 
-          {busy && <div className="bubble bubble--guide bubble--thinking">Checking the gear room...</div>}
+          {busy && <ThinkingSkeleton />}
         </div>
 
         <form className="assistant__form" onSubmit={onSubmit}>

@@ -53,6 +53,25 @@ test.describe('Trail guide (AI shopping assistant)', () => {
     await expect(guide(page)).toBeHidden();
   });
 
+  test('shows a skeleton answer while the model is working', async ({ page }) => {
+    let release: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/api/assistant', async (route) => {
+      await answered;
+      await route.fulfill({ contentType: 'application/json', body: JSON.stringify(ANSWER) });
+    });
+    await openGuide(page);
+    await guide(page).getByRole('button', { name: /Two nights in Colorado/ }).click();
+
+    const thinking = guide(page).getByRole('status');
+    await expect(thinking).toHaveText('Checking the gear room...');
+    await expect(thinking.locator('.skeleton')).toHaveCount(5);
+
+    release();
+    await expect(guide(page).getByText('variation control')).toBeVisible();
+    await expect(thinking).toBeHidden();
+  });
+
   test('sends the current shopper in the body, and nothing personal in the URL', async ({ page }) => {
     const requests = await stubAssistant(page);
     await openReleaseConsole(page);
