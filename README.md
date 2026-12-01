@@ -11,7 +11,7 @@ Switchback Supply plays the role of "ABC Company" from the exercise brief. Each 
 | Storefront | All | 25-product catalog with color and size variants, product pages, a persistent cart | Done |
 | **Part 1: Release and Remediate** | Engineering manager | Flag-wrapped checkout, live listener, test in production, flag trigger remediation, checkout metrics | Done |
 | **Part 2: Target** | Developer | Winter-Ready hero behind a flag, shopper contexts with attributes, individual and rule-based targeting | Done |
-| [**Extra credit: AI Configs**](#extra-credit-ai-configs) | AI product manager | AgentControl (formerly AI Configs) shopping assistant on Anthropic Claude: prompt and model changed live, a kill switch, Monitoring, and an experiment asking whether a better prompt can match a larger model ([results](#results-the-larger-model-wins-on-kits-but-fails-the-speed-guardrail)) | Done |
+| [**AI Configs**](#ai-configs) | AI product manager | AgentControl (formerly AI Configs) shopping assistant on Anthropic Claude: prompt and model changed live, a kill switch, Monitoring, and an experiment asking whether a better prompt can match a larger model ([results](#results-the-larger-model-wins-on-kits-but-fails-the-speed-guardrail)) | Done |
 
 ---
 
@@ -50,7 +50,7 @@ npm install
 npm run dev                 # open http://localhost:5173
 ```
 
-Parts 1 and 2 need only those two values. The Trail Guide chat also needs `LD_SDK_KEY` and `ANTHROPIC_API_KEY` ([Extra credit setup](#extra-credit-ai-configs)); without them the store still runs, and the chat answers with its fallback message ("The trail guide is off the clock right now...") instead of calling a model.
+Parts 1 and 2 need only those two values. The Trail Guide chat also needs `LD_SDK_KEY` and `ANTHROPIC_API_KEY` ([AI Configs setup](#ai-configs)); without them the store still runs, and the chat answers with its fallback message ("The trail guide is off the clock right now...") instead of calling a model.
 
 ---
 
@@ -66,7 +66,7 @@ Parts 1 and 2 need only those two values. The Trail Guide chat also needs `LD_SD
 Only for the optional parts:
 
 - **A LaunchDarkly API access token with the Writer role**, for `npm run ld:setup` ([Steps 6 to 8, the fast way](#steps-6-to-8-the-fast-way-npm-run-ldsetup)). Without it, follow the dashboard steps instead.
-- **An Anthropic account with an API key and billing set up**, for the Trail Guide ([Extra credit](#extra-credit-ai-configs)). Every answer is a paid model call; set a monthly spend limit in the Anthropic Console.
+- **An Anthropic account with an API key and billing set up**, for the Trail Guide ([AI Configs](#ai-configs)). Every answer is a paid model call; set a monthly spend limit in the Anthropic Console.
 - **A Vercel account**, only to [deploy your own copy](#deploy-to-vercel-optional).
 - **Python 3**, only to regenerate the catalog with `npm run catalog`.
 
@@ -194,7 +194,7 @@ LD_TRIGGER_URL_CHECKOUT_OFF=your-generic-trigger-url
 | `VITE_LD_CLIENT_SIDE_ID` | The client-side ID from [Step 2](#step-2-copy-your-client-side-id): **gear icon** (lower left) > **All environments** > **Test** > **SDK keys** tab > **Client-side IDs**. Not a secret. |
 | `LD_TRIGGER_URL_CHECKOUT_OFF` | The Generic trigger URL you copied in [Step 4](#step-4-create-the-remediation-trigger). Treat it like a password. If you lost it, reset the trigger to get a new one. |
 
-Other values in `.env` come later: `LD_API_TOKEN` if you use `npm run ld:setup` ([Steps 6 to 8](#steps-6-to-8-the-fast-way-npm-run-ldsetup)), and `LD_SDK_KEY` and `ANTHROPIC_API_KEY` for the AI assistant ([Extra credit setup](#extra-credit-ai-configs)). `LD_ENVIRONMENT_KEY` comes pre-filled as `test`, the environment this README uses; `LD_PROJECT_KEY` comes as `default`, which you change only if your project's key is different. Every variable in `.env.example` has a comment saying what it is, where to find it, and whether it is secret.
+Other values in `.env` come later: `LD_API_TOKEN` if you use `npm run ld:setup` ([Steps 6 to 8](#steps-6-to-8-the-fast-way-npm-run-ldsetup)), and `LD_SDK_KEY` and `ANTHROPIC_API_KEY` for the AI assistant ([AI Configs setup](#ai-configs)). `LD_ENVIRONMENT_KEY` comes pre-filled as `test`, the environment this README uses; `LD_PROJECT_KEY` comes as `default`, which you change only if your project's key is different. Every variable in `.env.example` has a comment saying what it is, where to find it, and whether it is secret.
 
 `.env` is git-ignored. The trigger URL is deliberately **not** prefixed with `VITE_`, because Vite bundles every `VITE_` variable into public browser code.
 
@@ -213,7 +213,7 @@ The store is a single-page app, and the AI assistant adds two Vercel Functions i
 
 1. In Vercel, **Add New > Project** and import your fork of this repository.
 2. Leave **Root Directory** as the repository root. Vercel reads `vercel.json` only from that folder; if Root Directory is `web`, the build looks for a `dist` folder that does not exist there and fails with `No Output Directory named "dist" found`. Any framework preset works, because `vercel.json` overrides its build settings, but keep the **Override** toggles off.
-3. Under **Environment Variables**, add `VITE_LD_CLIENT_SIDE_ID` with the same client-side ID as your `.env`. Do not add the trigger URL or the API token: they are only used by scripts on your machine. If you set up the AI assistant ([Extra credit](#extra-credit-ai-configs)), also add `LD_SDK_KEY` and `ANTHROPIC_API_KEY`, marked **Secret** (Step A4). Part 2 needs nothing extra here: its targeting lives in LaunchDarkly.
+3. Under **Environment Variables**, add `VITE_LD_CLIENT_SIDE_ID` with the same client-side ID as your `.env`. Do not add the trigger URL or the API token: they are only used by scripts on your machine. If you set up the AI assistant ([AI Configs](#ai-configs)), also add `LD_SDK_KEY` and `ANTHROPIC_API_KEY`, marked **Secret** (Step A4). Part 2 needs nothing extra here: its targeting lives in LaunchDarkly.
 4. Deploy. The Release Console on the live URL should show **SDK: Streaming**, and flag changes in LaunchDarkly should reach the live site with no redeploy.
 
 `VITE_` variables are read at build time, so redeploy after changing the client-side ID.
@@ -418,7 +418,7 @@ The console changes **who the shopper is**; it never changes the rules. Rules li
 - **Bootstrapping**: for a 40,000-visitor page, the next step is to render the first page with flag values already in it (server-side evaluation passed to `createLDReactProvider` as `bootstrap`), which removes the placeholder entirely.
 - **Rolling out to everyone**: once the targeted groups are happy, replace the default rule's `false` with a percentage rollout, or a guarded rollout that watches error rate and conversions and rolls back on its own.
 
-## Extra credit: AI Configs
+## AI Configs
 
 LaunchDarkly now calls this product **AgentControl** (formerly AI Configs). The dashboard shows it under **Agent management > Configs**. The REST API, the SDK package, and this repo's code still use the older `ai-config` names.
 
