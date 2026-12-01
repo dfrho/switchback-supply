@@ -65,6 +65,21 @@ describe('ShoppingAssistant', () => {
     expect(screen.getByText(/Claude Haiku 5\.5/)).toHaveTextContent('variation control');
   });
 
+  it('shows a skeleton answer while the model is working, and replaces it with the reply', async () => {
+    let respond: (value: Response) => void = () => undefined;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => (respond = resolve)));
+    renderGuide();
+    await ask('Warm jacket?');
+
+    const thinking = screen.getByRole('status');
+    expect(thinking).toHaveTextContent('Checking the gear room...');
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled();
+
+    respond(new Response(JSON.stringify(claudeAnswer), { headers: { 'Content-Type': 'application/json' } }));
+    expect(await screen.findByRole('link', { name: 'Ember Down Puffer' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
   it('sends earlier turns as history with the next question', async () => {
     fetchMock.mockReturnValueOnce(reply(claudeAnswer)).mockReturnValueOnce(reply(claudeAnswer));
     renderGuide();

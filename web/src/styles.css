@@ -1481,9 +1481,42 @@ a {
 .bubble--notice {
   background: var(--canvas);
 }
+/* Trail Guide: skeleton answer while the model call is in flight */
 .bubble--thinking {
+  width: min(320px, 92%);
+  display: grid;
+  gap: 0.6rem;
+}
+.thinking__label {
   color: var(--muted);
+  font-size: 0.85rem;
   font-style: italic;
+}
+.thinking__lines {
+  display: grid;
+  gap: 0.45rem;
+}
+.thinking__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #e9e1cf 30%, var(--paper) 50%, #e9e1cf 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+.skeleton--line {
+  height: 0.7rem;
+}
+.skeleton--short {
+  width: 60%;
+}
+.skeleton--card {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
 }
 .assistant__products {
   list-style: none;
