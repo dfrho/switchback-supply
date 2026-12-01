@@ -352,7 +352,7 @@ async function main() {
   await setupAssistant();
 
   console.log('\nDone. Open the store, expand the Release Console, and switch personas.');
-  console.log('Then open the Trail guide and ask a question. To start the experiment, see the README (Extra credit: AI Configs).');
+  console.log('Then open the Trail guide and ask a question. To start the experiment, see the README (AI Configs).');
 }
 
 main().catch((error) => {
